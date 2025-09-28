@@ -32,19 +32,17 @@
     - 满意进行步骤 12
     - 不满意输入建议，回到步骤 9
 
-12. LLM 推荐一个 K 最近邻值（TODO：不用推荐 K 也可以），
+12. Agent 使用推荐的 elbow 值，调用 `FindNeighbors` 
 
-13. Agent 使用推荐的 elbow 值和 k 最近邻值，调用 `FindNeighbors` 
+13. LLM 推荐一个 resolution 值
 
-14. LLM 推荐一个 resolution 值
+14. Agent 使用推荐的 resolution，调用 `FindClusters` 对细胞进行聚类，调用 `RunUMAP`，展示聚类结果
 
-15. Agent 使用推荐的 resolution，调用 `FindClusters` 对细胞进行聚类，调用 `RunUMAP`，展示聚类结果
-
-16. 用户决定满意
+15. 用户决定满意
 
     - 满意进行步骤 17
     - 不满意输入建议，回到步骤 14
 
-17. Agent 调用 `FindAllMarkers` 找到每个 cluster 的一组典型细胞
+16. Agent 调用 `FindAllMarkers` 找到每个 cluster 的一组典型细胞
 
-18. LLM 预测每个 cluster 的细胞类型，保存 Seurat 对象
+17. LLM 预测每个 cluster 的细胞类型，保存 Seurat 对象

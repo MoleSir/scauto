@@ -13,3 +13,6 @@ config/config.toml
 .env
 *.log
 temp
+
+model
+data/db

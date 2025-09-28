@@ -17,3 +17,10 @@
 ### MCP
 
 - https://scrapfly.io/blog/posts/how-to-build-an-mcp-server-in-python-a-complete-guide
+
+### RAG
+
+- https://github.com/weiwill88/Local_Pdf_Chat_RAG.git
+- https://zhuanlan.zhihu.com/p/686844517
+- https://zhuanlan.zhihu.com/p/29761721645
+- github.com/vikparuchuri/marker

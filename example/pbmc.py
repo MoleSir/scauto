@@ -77,4 +77,4 @@ def test():
     sf.find_markers()
 
 
-test()
+test_llm()

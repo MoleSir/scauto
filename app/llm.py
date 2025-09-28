@@ -1,3 +1,4 @@
+import pdfplumber
 from openai import OpenAI
 import tomli
 
@@ -22,4 +23,3 @@ class ChatLLM:
         )
 
         return response.choices[0].message.content
-
