@@ -11,6 +11,14 @@ class LLMConfig:
 
 
 @dataclass
+class RAGConfig:
+    embed_model: str
+    cross_encoder: str
+    chunk_size: int
+    chunk_overlap: int
+
+
+@dataclass
 class SCAConfig:
     normalize_scale: float
     min_high_variable_count: int
@@ -22,6 +30,7 @@ class SCAConfig:
 @dataclass
 class Config:
     llm: LLMConfig
+    rag: RAGConfig
     sca: SCAConfig
 
 
@@ -31,6 +40,7 @@ with open(config_path, "rb") as f:
 
 config = Config(
     llm=LLMConfig(**data["llm"]),
+    rag=RAGConfig(**data["rag"]),
     sca=SCAConfig(**data["sca"])
 )
 

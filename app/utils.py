@@ -1,5 +1,7 @@
 import logging
 from rpy2.rinterface_lib import callbacks
+import re
+import json
 
 
 def init_logging(log_level=logging.INFO, r_log_file: str = 'rpy2_r_output.log'):
@@ -25,3 +27,11 @@ def init_logging(log_level=logging.INFO, r_log_file: str = 'rpy2_r_output.log'):
     callbacks.consolewrite_print = write_console
     callbacks.consolewrite_warnerror = write_console
 
+
+def extract_json(response: str):
+    match = re.search(r'(\{.*\})', response, re.DOTALL)
+    if match is None:
+        raise RuntimeError('no json in response!')
+    json_str = match.group(1)
+    data = json.loads(json_str)
+    return data

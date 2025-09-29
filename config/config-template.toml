@@ -1,8 +1,13 @@
 [llm]
-embed_model = ""   # The embed LLM model to use
 chat_model = ""    # The chat LLM model to use
 base_url = ""      # API endpoint URL
 api_key = ""       # Your API key
+
+[rag]
+embed_model = "all-MiniLM-L6-v2"
+cross_encoder = 'sentence-transformers/distiluse-base-multilingual-cased-v2'
+chunk_size = 1000
+chunk_overlap = 20
 
 [sca]
 normalize_scale = 1e4

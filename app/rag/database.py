@@ -1,10 +1,8 @@
-from  app.rag.index import FlatL2Index, BM25Index
-import uuid
+from app.rag.index import FlatL2Index, BM25Index
+from app.config import RAGConfig
 import logging
-from io import StringIO
 from typing import List, Tuple, Dict, Any
 from sentence_transformers import CrossEncoder
-from pdfminer.high_level import extract_text_to_fp
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import threading
 from dataclasses import dataclass
@@ -26,12 +24,12 @@ class KnowledgeBase:
     CHUNK_FILE_PATH = f'{DB_FOLDER}/chunk.json'
 
     PAPER_FILE_PATH = './data/SC_RNA-seqanalysis_Tutorial.md'
-    CHUNK_SIZE = 1000
-    CHUNK_OVERLAP = 20
 
-    def __init__(self, embed_model: str = 'all-MiniLM-L6-v2'):
+    def __init__(self, rag_config: RAGConfig):
+        self.rag_config: RAGConfig = rag_config
+
         # 两种索引
-        self.l2_index = FlatL2Index(embed_model, KnowledgeBase.MODEL_CACHE_DIR)
+        self.l2_index = FlatL2Index(self.rag_config.embed_model, KnowledgeBase.MODEL_CACHE_DIR)
         self.bm25_index = BM25Index()
         self.cross_encoder = None
 
@@ -43,22 +41,21 @@ class KnowledgeBase:
 
     def enable_cross_encoder(self):
         self.cross_encoder = CrossEncoder(
-            'sentence-transformers/distiluse-base-multilingual-cased-v2',
+            self.rag_config.cross_encoder,
             cache_folder=KnowledgeBase.MODEL_CACHE_DIR,
         )
 
     def disable_cross_encoder(self):
         self.cross_encoder = None
 
-    @staticmethod
-    def chunk_paper():
+    def chunk_paper(self):
         with open(KnowledgeBase.PAPER_FILE_PATH, 'r', encoding='utf-8') as f:
             text = f.read()
 
         sections = re.split(r'(?m)^#{1,6} ', text)                
         splitter = RecursiveCharacterTextSplitter(
-            chunk_size=KnowledgeBase.CHUNK_SIZE,
-            chunk_overlap=KnowledgeBase.CHUNK_OVERLAP,
+            chunk_size=self.rag_config.chunk_size,
+            chunk_overlap=self.rag_config.chunk_overlap,
             separators=["\n\n", "\n", ".", ";",],
             keep_separator=False,
         )
@@ -76,7 +73,7 @@ class KnowledgeBase:
         else:
             try:
                 os.mkdir(KnowledgeBase.DB_FOLDER)
-                chunks = KnowledgeBase.chunk_paper()
+                chunks = self.chunk_paper()
                 self.l2_index.build(chunks)
                 self.bm25_index.build(chunks)
                 self.chunks = chunks
