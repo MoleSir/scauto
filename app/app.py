@@ -13,7 +13,6 @@ ctx = contextvars.copy_context()
 class SingleCellAnalysisApp:
     def __init__(self):
         init_logging()
-        # 初始化 SeuratFlow 和 LLM
         self.sf = SeuratFlow.load_pbmc('pbmc_output')
         self.llm = ChatLLM(config.llm)
 
@@ -25,9 +24,9 @@ class SingleCellAnalysisApp:
         nfeature_lower = data['nFeature_RNA']['lower']
         self.sf.filtering(nfeature_lower)
 
-        # 累积对话
         history.append([prompt, response])
-        return history
+        # 隐藏当前按钮，显示下一个
+        return history, gr.update(visible=False), gr.update(visible=True)
 
     def step_normalize(self, history: list):
         logging.info("normalize")
@@ -41,7 +40,7 @@ class SingleCellAnalysisApp:
         self.sf.run_pca()
 
         history.append([prompt, response])
-        return history
+        return history, gr.update(visible=False), gr.update(visible=True)
 
     def step_pca(self, history: list):
         logging.info("pca")
@@ -52,7 +51,7 @@ class SingleCellAnalysisApp:
         self.sf.find_neighbors(pcs)
 
         history.append([prompt, response])
-        return history
+        return history, gr.update(visible=False), gr.update(visible=True)
 
     def step_cluster(self, history: list):
         logging.info("cluster")
@@ -66,40 +65,47 @@ class SingleCellAnalysisApp:
         self.sf.find_markers()
 
         history.append([prompt, response])
-        return history
+        # 最后一步：只隐藏，不再显示新按钮
+        return history, gr.update(visible=False)
 
     def create_interface(self):
         logging.info('create_interface')
-        with gr.Blocks() as demo:
+        with gr.Blocks(css="#chatbot {height: 100%;}") as demo:
             gr.Markdown("## Single-Cell Analysis AI Assistant")
-            chat_display = gr.Chatbot([], elem_id="chatbot")
 
             with gr.Row():
-                btn_filter = gr.Button("Run Filter")
-                btn_normalize = gr.Button("Run Normalize")
-                btn_pca = gr.Button("Run PCA")
-                btn_cluster = gr.Button("Run Cluster")
+                # Chatbot 占据更多空间
+                chat_display = gr.Chatbot([], elem_id="chatbot", scale=8, min_height=600)
 
-            # 按钮绑定：把 chat_display 作为输入和输出
+            with gr.Row():
+                btn_filter = gr.Button("Run Filter", visible=True, scale=1)
+                btn_normalize = gr.Button("Run Normalize", visible=False, scale=1)
+                btn_pca = gr.Button("Run PCA", visible=False, scale=1)
+                btn_cluster = gr.Button("Run Cluster", visible=False, scale=1)
+
+            # filter -> normalize
             btn_filter.click(
                 fn=lambda history: ctx.run(self.step_filter, history),
                 inputs=[chat_display],
-                outputs=chat_display
+                outputs=[chat_display, btn_filter, btn_normalize]
             )
+            # normalize -> pca
             btn_normalize.click(
                 fn=lambda history: ctx.run(self.step_normalize, history),
                 inputs=[chat_display],
-                outputs=chat_display
+                outputs=[chat_display, btn_normalize, btn_pca]
             )
+            # pca -> cluster
             btn_pca.click(
                 fn=lambda history: ctx.run(self.step_pca, history),
                 inputs=[chat_display],
-                outputs=chat_display
+                outputs=[chat_display, btn_pca, btn_cluster]
             )
+            # cluster -> end
             btn_cluster.click(
                 fn=lambda history: ctx.run(self.step_cluster, history),
                 inputs=[chat_display],
-                outputs=chat_display
+                outputs=[chat_display, btn_cluster]
             )
-            
+
         return demo
