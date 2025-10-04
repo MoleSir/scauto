@@ -1,5 +1,44 @@
 # Single Cell Analysis Auto
 
+AI-assisted single-cell analysis
+
+
+
+## Quick Start
+
+1. Install Conda  
+
+   If you don’t have Conda installed, please install [Miniconda](https://docs.conda.io/en/latest/miniconda.html) or [Anaconda](https://www.anaconda.com/products/distribution).
+
+2. Clone the repository
+
+   ```bash
+   git clone https://github.com/MoleSir/scauto
+   cd scauto
+   ```
+
+3. Create the environment
+   
+   Use spec-file.txt to create an exact environment:
+
+   ```bash
+   conda create --name my_env --file spec-file.txt
+   ```
+   - Replace my_env with the environment name of your choice.
+   - This will install all packages and versions listed in spec-file.txt to ensure reproducibility.
+  
+4. Activate the environment
+
+   ```bash
+   conda activate my_env
+   ```
+
+5. Running the project
+   
+   ```bash
+   python3 main.py
+   ```
+
 
 
 ## References
